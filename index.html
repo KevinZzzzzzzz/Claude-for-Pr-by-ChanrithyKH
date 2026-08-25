@@ -1,0 +1,225 @@
+<link rel="stylesheet" href="css/styles.css" />
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Claude Copilot</span>
+    </div>
+    <div id="statusPill" class="status-pill idle">Idle</div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="command">Command</button>
+    <button class="tab" data-tab="transcript">Transcript</button>
+    <button class="tab" data-tab="autocut">Auto-Cut</button>
+    <button class="tab" data-tab="highlights">Highlights</button>
+    <button class="tab" data-tab="captions">Captions</button>
+    <button class="tab" data-tab="dubbing">Dubbing</button>
+    <button class="tab" data-tab="musicsync">Music Sync</button>
+    <button class="tab" data-tab="punchin">Punch-In</button>
+    <button class="tab" data-tab="settings">Settings</button>
+    <button class="tab" data-tab="diagnostics">Diagnostics</button>
+  </nav>
+
+  <main class="panels">
+    <!-- COMMAND -->
+    <section class="panel active" id="panel-command">
+      <p class="hint">Tell Claude what you want to change. It reads the transcript, proposes edits, and only touches your timeline once you approve.</p>
+      <textarea id="commandInput" class="command-box" rows="3" placeholder="e.g. Remove all pauses longer than 0.7 seconds, cut the filler words, and find the best 30-second clip"></textarea>
+      <div class="chip-row" id="commandChips">
+        <button class="chip" data-cmd="Remove all pauses longer than 0.7 seconds.">Trim long pauses</button>
+        <button class="chip" data-cmd="Remove all filler words and false starts.">Remove fillers</button>
+        <button class="chip" data-cmd="Remove sections where I repeat myself and keep the cleaner take.">Remove repeats</button>
+        <button class="chip" data-cmd="Make this feel more energetic by cutting redundant setup and hedging.">More energetic</button>
+        <button class="chip" data-cmd="Find the best 30 seconds for a TikTok.">Best 30s clip</button>
+      </div>
+      <button id="sendCommand" class="btn primary full">Ask Claude</button>
+
+      <div id="planContainer" class="plan hidden">
+        <h3 id="planSummary"></h3>
+        <ul id="planOps" class="plan-ops"></ul>
+        <div class="btn-row">
+          <button id="applyPlan" class="btn primary">Apply selected</button>
+          <button id="discardPlan" class="btn ghost">Discard</button>
+        </div>
+      </div>
+      <p id="commandNote" class="note"></p>
+    </section>
+
+    <!-- TRANSCRIPT -->
+    <section class="panel" id="panel-transcript">
+      <div class="btn-row">
+        <button id="pickAudioBtn" class="btn">Choose audio file…</button>
+        <button id="autoExportBtn" class="btn">Auto-export sequence audio</button>
+      </div>
+      <input id="transcriptSearch" class="text-input" placeholder="Search transcript…" />
+      <div id="transcriptList" class="transcript-list">
+        <p class="hint">No transcript yet. Choose an audio file (or auto-export) to transcribe the active sequence.</p>
+      </div>
+      <div class="btn-row">
+        <button id="deleteSelectedBtn" class="btn danger" disabled>Delete selected → ripple cut</button>
+        <span id="selectionSummary" class="hint"></span>
+      </div>
+    </section>
+
+    <!-- AUTO-CUT -->
+    <section class="panel" id="panel-autocut">
+      <p class="hint">Runs against the transcript already loaded in the Transcript tab.</p>
+      <div class="btn-row wrap">
+        <button id="detectSilenceBtn" class="btn">Detect silences</button>
+        <button id="detectFillerBtn" class="btn">Detect filler words</button>
+        <button id="detectRepeatBtn" class="btn">Detect repeated sentences</button>
+      </div>
+      <div id="autocutResults" class="results"></div>
+      <div class="btn-row">
+        <button id="applyAutocutBtn" class="btn primary" disabled>Apply all detected cuts</button>
+        <span id="autocutSummary" class="hint"></span>
+      </div>
+    </section>
+
+    <!-- HIGHLIGHTS -->
+    <section class="panel" id="panel-highlights">
+      <label class="field">
+        <span>Goal</span>
+        <select id="highlightGoal">
+          <option value="the single strongest / most important moment">Strongest moment</option>
+          <option value="the funniest moments">Funniest</option>
+          <option value="the most emotional moments">Most emotional</option>
+          <option value="the most controversial / surprising statements">Controversial</option>
+          <option value="the most information-dense, quotable moments">Most informative</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Target duration (seconds, optional)</span>
+        <input id="highlightDuration" class="text-input" type="number" min="5" placeholder="e.g. 30" />
+      </label>
+      <button id="findHighlightsBtn" class="btn primary full">Find highlights</button>
+      <div id="highlightResults" class="results"></div>
+      <div class="btn-row wrap">
+        <button id="markHighlightsBtn" class="btn" disabled>Add as timeline markers</button>
+        <button id="buildReelBtn" class="btn" disabled>Build reel on new sequence</button>
+      </div>
+    </section>
+
+    <!-- CAPTIONS -->
+    <section class="panel" id="panel-captions">
+      <div class="btn-row wrap">
+        <button id="exportSrtBtn" class="btn">Export .srt</button>
+        <button id="importSrtProjectBtn" class="btn">Import .srt into project</button>
+        <button id="createCaptionTrackBtn" class="btn">Create native caption track</button>
+      </div>
+      <label class="field">
+        <span>Translate to</span>
+        <div class="btn-row wrap">
+          <select id="captionLanguage">
+            <option value="Khmer">Khmer</option>
+            <option value="English">English</option>
+            <option value="Chinese (Simplified)">Chinese</option>
+            <option value="Vietnamese">Vietnamese</option>
+            <option value="Thai">Thai</option>
+            <option value="Tagalog">Tagalog</option>
+          </select>
+          <button id="translateCaptionsBtn" class="btn">Translate</button>
+        </div>
+      </label>
+      <div id="captionPreview" class="results"></div>
+    </section>
+
+    <!-- DUBBING -->
+    <section class="panel" id="panel-dubbing">
+      <label class="field">
+        <span>Target language</span>
+        <select id="dubLanguage">
+          <option value="Khmer">Khmer</option>
+          <option value="English">English</option>
+          <option value="Chinese (Simplified)">Chinese</option>
+          <option value="Vietnamese">Vietnamese</option>
+          <option value="Thai">Thai</option>
+          <option value="Tagalog">Tagalog</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Voice (OpenAI TTS)</span>
+        <select id="dubVoice">
+          <option value="alloy">Alloy</option>
+          <option value="verse">Verse</option>
+          <option value="aria">Aria</option>
+        </select>
+      </label>
+      <button id="generateDubBtn" class="btn primary full">Translate + generate voice</button>
+      <div id="dubResults" class="results"></div>
+      <div class="btn-row">
+        <button id="importDubBtn" class="btn" disabled>Save & import lines</button>
+        <button id="placeDubBtn" class="btn" disabled>Place on new audio track</button>
+      </div>
+      <p class="hint">Sync uses TTS speed adjustment, not true time-stretch — check the drift column and nudge by hand where it's flagged.</p>
+    </section>
+
+    <!-- MUSIC SYNC -->
+    <section class="panel" id="panel-musicsync">
+      <button id="pickMusicBtn" class="btn">Choose music file…</button>
+      <button id="detectBeatsBtn" class="btn primary" disabled>Detect beats</button>
+      <div id="beatResults" class="results"></div>
+      <button id="addBeatMarkersBtn" class="btn" disabled>Add beat markers to sequence</button>
+    </section>
+
+    <!-- PUNCH-IN -->
+    <section class="panel" id="panel-punchin">
+      <p class="hint">Uses the highlight ranges found in the Highlights tab.</p>
+      <label class="field">
+        <span>Punch-in scale: <span id="punchinValue">112%</span></span>
+        <input id="punchinIntensity" type="range" min="100" max="130" value="112" />
+      </label>
+      <button id="applyPunchinBtn" class="btn primary full" disabled>Apply punch-ins to highlighted moments</button>
+      <div id="punchinResults" class="results"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="panel-settings">
+      <h3>API Keys</h3>
+      <label class="field"><span>Anthropic (Claude) API key</span><input id="setAnthropicKey" class="text-input" type="password" /></label>
+      <label class="field"><span>Claude model</span><input id="setClaudeModel" class="text-input" /></label>
+      <label class="field"><span>OpenAI API key (Whisper + TTS)</span><input id="setOpenaiKey" class="text-input" type="password" /></label>
+      <label class="field"><span>AssemblyAI API key (optional, diarization)</span><input id="setAssemblyKey" class="text-input" type="password" /></label>
+      <label class="field"><span>ElevenLabs API key (optional, dubbing voices)</span><input id="setElevenKey" class="text-input" type="password" /></label>
+
+      <h3>Providers</h3>
+      <label class="field">
+        <span>Transcription provider</span>
+        <select id="setTranscriptionProvider">
+          <option value="openai">OpenAI Whisper</option>
+          <option value="assemblyai">AssemblyAI (speaker labels)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>TTS provider</span>
+        <select id="setTtsProvider">
+          <option value="openai">OpenAI TTS</option>
+          <option value="elevenlabs">ElevenLabs</option>
+        </select>
+      </label>
+
+      <h3>Auto-Cut thresholds</h3>
+      <label class="field"><span>Minimum silence to cut (ms)</span><input id="setMinSilence" class="text-input" type="number" /></label>
+      <label class="field"><span>Natural pause kept (ms)</span><input id="setMinPauseKeep" class="text-input" type="number" /></label>
+      <label class="field"><span>Filler words/phrases (comma separated)</span><textarea id="setFillerWords" class="text-input" rows="2"></textarea></label>
+
+      <button id="saveSettingsBtn" class="btn primary full">Save settings</button>
+      <p class="note">Keys are stored locally in this plugin's sandboxed storage only, and sent only to the provider they belong to.</p>
+    </section>
+
+    <!-- DIAGNOSTICS -->
+    <section class="panel" id="panel-diagnostics">
+      <p class="hint">If a Premiere-side action throws "no such method", run this: it lists what the installed Premiere/UXP API actually exposes so a rename can be fixed in one line (js/ppro-api.js).</p>
+      <button id="runDiagnosticsBtn" class="btn primary full">Run diagnostics</button>
+      <div class="btn-row wrap">
+        <button id="pingClaudeBtn" class="btn">Ping Claude</button>
+        <button id="pingOpenaiBtn" class="btn">Ping OpenAI</button>
+      </div>
+      <pre id="diagnosticsOutput" class="diagnostics-output"></pre>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="js/main.js"></script>

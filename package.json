@@ -1,0 +1,13 @@
+{
+  "name": "claude-premiere-copilot",
+  "version": "0.1.0",
+  "description": "A UXP panel that turns Claude into an AI editing copilot inside Adobe Premiere Pro: transcript-based editing, auto-cut, captions, dubbing, highlight detection, and a natural-language command box that plans and executes real timeline edits.",
+  "private": true,
+  "scripts": {
+    "package": "node scripts/package-plugin.js"
+  },
+  "devDependencies": {
+    "@adobe/premierepro": "^25.3.0"
+  },
+  "license": "MIT"
+}
