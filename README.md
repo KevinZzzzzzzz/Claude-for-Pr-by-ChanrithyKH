@@ -68,6 +68,18 @@ not silently.
    then browse `node_modules/@adobe/premierepro`, or check the official
    samples at https://github.com/AdobeDocs/uxp-premiere-pro-samples.
 
+## Known UXP quirk: don't use native `<button>`/native form chrome for custom shapes
+
+UXP renders native `<button>` elements with its own fixed host chrome —
+no amount of `border-radius`/`background` CSS overrides it, it just renders
+as a concave/notched shape regardless. Every clickable control in this panel
+(tabs, chips, all `.btn` elements) is therefore a `<div role="button"
+tabindex="0">` with click + keyboard (Enter/Space) handling wired up in
+`js/main.js`, not a native `<button>`. If you add a new action, follow the
+same pattern — a native `<button>` will silently ignore your CSS shape.
+`<input>`/`<textarea>`/`<select>` don't have this problem and are styled
+normally.
+
 ## Known limitation: ripple-delete and linked audio/video
 
 `rippleDeleteRanges` (used by auto-cut, transcript delete, and the command

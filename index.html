@@ -1,47 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Claude Copilot</title>
 <link rel="stylesheet" href="css/styles.css" />
-
+</head>
+<body>
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <span class="brand-name">Claude Copilot</span>
+      <span class="brand-mark">C</span>
+      <div class="brand-text">
+        <span class="brand-name">Claude Copilot</span>
+        <span class="brand-sub">for Premiere Pro</span>
+      </div>
     </div>
-    <div id="statusPill" class="status-pill idle">Idle</div>
+    <div id="statusDot" class="status-dot idle" title="Idle"></div>
   </header>
 
+  <div id="bannerHost" class="banner-host" aria-live="polite"></div>
+
   <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="command">Command</button>
-    <button class="tab" data-tab="transcript">Transcript</button>
-    <button class="tab" data-tab="autocut">Auto-Cut</button>
-    <button class="tab" data-tab="highlights">Highlights</button>
-    <button class="tab" data-tab="captions">Captions</button>
-    <button class="tab" data-tab="dubbing">Dubbing</button>
-    <button class="tab" data-tab="musicsync">Music Sync</button>
-    <button class="tab" data-tab="punchin">Punch-In</button>
-    <button class="tab" data-tab="settings">Settings</button>
-    <button class="tab" data-tab="diagnostics">Diagnostics</button>
+    <div class="tab active" data-tab="command" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M12 3l1.6 3.6L17 8l-3.4 1.4L12 13l-1.6-3.6L7 8l3.4-1.4L12 3z"/><path d="M19 14l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2z"/></svg>
+      <span>Command</span>
+    </div>
+    <div class="tab" data-tab="transcript" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M6 4h9l4 4v12H6z"/><path d="M14 4v4h4M9 12h7M9 15h7M9 18h4"/></svg>
+      <span>Transcript</span>
+    </div>
+    <div class="tab" data-tab="autocut" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M8 7.4L19 18M8 16.6L19 6M13 12l3 3"/></svg>
+      <span>Auto-Cut</span>
+    </div>
+    <div class="tab" data-tab="highlights" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M12 3l2.6 5.6 6.1.6-4.6 4 1.3 6-5.4-3.2L6.6 19.2l1.3-6-4.6-4 6.1-.6z"/></svg>
+      <span>Highlights</span>
+    </div>
+    <div class="tab" data-tab="captions" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10.5h.01M7 13.5h4M13 10.5h4M13 13.5h4M7 10.5c1.5 0 1.5 3 0 3"/></svg>
+      <span>Captions</span>
+    </div>
+    <div class="tab" data-tab="dubbing" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/></svg>
+      <span>Dubbing</span>
+    </div>
+    <div class="tab" data-tab="musicsync" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+      <span>Music Sync</span>
+    </div>
+    <div class="tab" data-tab="punchin" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="7"/><path d="M11 7v3M11 15v-1M7 11h3M15 11h-1M21 21l-4.3-4.3"/></svg>
+      <span>Punch-In</span>
+    </div>
+    <div class="tab" data-tab="settings" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 000-2l2-1.5-2-3.4-2.4 1a7.7 7.7 0 00-1.7-1L15 3h-6l-.3 2.6a7.7 7.7 0 00-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 000 2l-2 1.5 2 3.4 2.4-1a7.7 7.7 0 001.7 1L9 21h6l.3-2.6a7.7 7.7 0 001.7-1l2.4 1 2-3.4z"/></svg>
+      <span>Settings</span>
+    </div>
+    <div class="tab" data-tab="diagnostics" role="button" tabindex="0">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+      <span>Diagnostics</span>
+    </div>
   </nav>
 
   <main class="panels">
     <!-- COMMAND -->
     <section class="panel active" id="panel-command">
-      <p class="hint">Tell Claude what you want to change. It reads the transcript, proposes edits, and only touches your timeline once you approve.</p>
+      <p class="lede">Tell Claude what you want to change. It reads the transcript, proposes edits, and only touches your timeline once you approve.</p>
+
+      <div id="commandGate" class="gate-card hidden">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24" class="icon-lg"><rect x="6" y="4" width="9" height="4" rx="1"/><path d="M14 4v4h4M9 12h7M9 15h7M9 18h4"/></svg>
+        </div>
+        <div class="gate-body">
+          <strong>No transcript loaded yet</strong>
+          <p>Claude needs a transcript of your sequence before it can propose edits.</p>
+        </div>
+        <div class="btn secondary" id="gateGoTranscript" role="button" tabindex="0">Get transcript</div>
+      </div>
+
       <textarea id="commandInput" class="command-box" rows="3" placeholder="e.g. Remove all pauses longer than 0.7 seconds, cut the filler words, and find the best 30-second clip"></textarea>
       <div class="chip-row" id="commandChips">
-        <button class="chip" data-cmd="Remove all pauses longer than 0.7 seconds.">Trim long pauses</button>
-        <button class="chip" data-cmd="Remove all filler words and false starts.">Remove fillers</button>
-        <button class="chip" data-cmd="Remove sections where I repeat myself and keep the cleaner take.">Remove repeats</button>
-        <button class="chip" data-cmd="Make this feel more energetic by cutting redundant setup and hedging.">More energetic</button>
-        <button class="chip" data-cmd="Find the best 30 seconds for a TikTok.">Best 30s clip</button>
+        <div class="chip" data-cmd="Remove all pauses longer than 0.7 seconds." role="button" tabindex="0">Trim long pauses</div>
+        <div class="chip" data-cmd="Remove all filler words and false starts." role="button" tabindex="0">Remove fillers</div>
+        <div class="chip" data-cmd="Remove sections where I repeat myself and keep the cleaner take." role="button" tabindex="0">Remove repeats</div>
+        <div class="chip" data-cmd="Make this feel more energetic by cutting redundant setup and hedging." role="button" tabindex="0">More energetic</div>
+        <div class="chip" data-cmd="Find the best 30 seconds for a TikTok." role="button" tabindex="0">Best 30s clip</div>
       </div>
-      <button id="sendCommand" class="btn primary full">Ask Claude</button>
+      <div id="sendCommand" class="btn primary full" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M12 3l1.6 3.6L17 8l-3.4 1.4L12 13l-1.6-3.6L7 8l3.4-1.4L12 3z"/></svg>
+        Ask Claude
+      </div>
 
       <div id="planContainer" class="plan hidden">
         <h3 id="planSummary"></h3>
         <ul id="planOps" class="plan-ops"></ul>
         <div class="btn-row">
-          <button id="applyPlan" class="btn primary">Apply selected</button>
-          <button id="discardPlan" class="btn ghost">Discard</button>
+          <div id="applyPlan" class="btn primary" role="button" tabindex="0">Apply selected</div>
+          <div id="discardPlan" class="btn ghost" role="button" tabindex="0">Discard</div>
         </div>
       </div>
       <p id="commandNote" class="note"></p>
@@ -49,16 +105,19 @@
 
     <!-- TRANSCRIPT -->
     <section class="panel" id="panel-transcript">
-      <div class="btn-row">
-        <button id="pickAudioBtn" class="btn">Choose audio file…</button>
-        <button id="autoExportBtn" class="btn">Auto-export sequence audio</button>
+      <div class="btn-row wrap">
+        <div id="pickAudioBtn" class="btn primary" role="button" tabindex="0">Choose audio file…</div>
+        <div id="autoExportBtn" class="btn secondary" role="button" tabindex="0">Auto-export sequence audio</div>
       </div>
       <input id="transcriptSearch" class="text-input" placeholder="Search transcript…" />
       <div id="transcriptList" class="transcript-list">
-        <p class="hint">No transcript yet. Choose an audio file (or auto-export) to transcribe the active sequence.</p>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" class="icon-lg"><rect x="6" y="4" width="9" height="4" rx="1"/><path d="M14 4v4h4M9 12h7M9 15h7M9 18h4"/></svg>
+          <p>No transcript yet. Choose an audio file (or auto-export) to transcribe the active sequence.</p>
+        </div>
       </div>
       <div class="btn-row">
-        <button id="deleteSelectedBtn" class="btn danger" disabled>Delete selected → ripple cut</button>
+        <div id="deleteSelectedBtn" class="btn danger is-disabled" role="button" tabindex="0" aria-disabled="true">Delete selected → ripple cut</div>
         <span id="selectionSummary" class="hint"></span>
       </div>
     </section>
@@ -67,51 +126,53 @@
     <section class="panel" id="panel-autocut">
       <p class="hint">Runs against the transcript already loaded in the Transcript tab.</p>
       <div class="btn-row wrap">
-        <button id="detectSilenceBtn" class="btn">Detect silences</button>
-        <button id="detectFillerBtn" class="btn">Detect filler words</button>
-        <button id="detectRepeatBtn" class="btn">Detect repeated sentences</button>
+        <div id="detectSilenceBtn" class="btn" role="button" tabindex="0">Detect silences</div>
+        <div id="detectFillerBtn" class="btn" role="button" tabindex="0">Detect filler words</div>
+        <div id="detectRepeatBtn" class="btn" role="button" tabindex="0">Detect repeated sentences</div>
       </div>
       <div id="autocutResults" class="results"></div>
       <div class="btn-row">
-        <button id="applyAutocutBtn" class="btn primary" disabled>Apply all detected cuts</button>
+        <div id="applyAutocutBtn" class="btn primary is-disabled" role="button" tabindex="0" aria-disabled="true">Apply all detected cuts</div>
         <span id="autocutSummary" class="hint"></span>
       </div>
     </section>
 
     <!-- HIGHLIGHTS -->
     <section class="panel" id="panel-highlights">
-      <label class="field">
-        <span>Goal</span>
-        <select id="highlightGoal">
-          <option value="the single strongest / most important moment">Strongest moment</option>
-          <option value="the funniest moments">Funniest</option>
-          <option value="the most emotional moments">Most emotional</option>
-          <option value="the most controversial / surprising statements">Controversial</option>
-          <option value="the most information-dense, quotable moments">Most informative</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Target duration (seconds, optional)</span>
-        <input id="highlightDuration" class="text-input" type="number" min="5" placeholder="e.g. 30" />
-      </label>
-      <button id="findHighlightsBtn" class="btn primary full">Find highlights</button>
+      <div class="field-grid">
+        <label class="field">
+          <span>Goal</span>
+          <select id="highlightGoal">
+            <option value="the single strongest / most important moment">Strongest moment</option>
+            <option value="the funniest moments">Funniest</option>
+            <option value="the most emotional moments">Most emotional</option>
+            <option value="the most controversial / surprising statements">Controversial</option>
+            <option value="the most information-dense, quotable moments">Most informative</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Target duration (seconds, optional)</span>
+          <input id="highlightDuration" class="text-input" type="number" min="5" placeholder="e.g. 30" />
+        </label>
+      </div>
+      <div id="findHighlightsBtn" class="btn primary full" role="button" tabindex="0">Find highlights</div>
       <div id="highlightResults" class="results"></div>
       <div class="btn-row wrap">
-        <button id="markHighlightsBtn" class="btn" disabled>Add as timeline markers</button>
-        <button id="buildReelBtn" class="btn" disabled>Build reel on new sequence</button>
+        <div id="markHighlightsBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Add as timeline markers</div>
+        <div id="buildReelBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Build reel on new sequence</div>
       </div>
     </section>
 
     <!-- CAPTIONS -->
     <section class="panel" id="panel-captions">
       <div class="btn-row wrap">
-        <button id="exportSrtBtn" class="btn">Export .srt</button>
-        <button id="importSrtProjectBtn" class="btn">Import .srt into project</button>
-        <button id="createCaptionTrackBtn" class="btn">Create native caption track</button>
+        <div id="exportSrtBtn" class="btn" role="button" tabindex="0">Export .srt</div>
+        <div id="importSrtProjectBtn" class="btn" role="button" tabindex="0">Import .srt into project</div>
+        <div id="createCaptionTrackBtn" class="btn" role="button" tabindex="0">Create native caption track</div>
       </div>
-      <label class="field">
-        <span>Translate to</span>
-        <div class="btn-row wrap">
+      <div class="field-grid">
+        <label class="field">
+          <span>Translate to</span>
           <select id="captionLanguage">
             <option value="Khmer">Khmer</option>
             <option value="English">English</option>
@@ -120,48 +181,52 @@
             <option value="Thai">Thai</option>
             <option value="Tagalog">Tagalog</option>
           </select>
-          <button id="translateCaptionsBtn" class="btn">Translate</button>
-        </div>
-      </label>
+        </label>
+        <div id="translateCaptionsBtn" class="btn secondary" role="button" tabindex="0" style="align-self:end;">Translate</div>
+      </div>
       <div id="captionPreview" class="results"></div>
     </section>
 
     <!-- DUBBING -->
     <section class="panel" id="panel-dubbing">
-      <label class="field">
-        <span>Target language</span>
-        <select id="dubLanguage">
-          <option value="Khmer">Khmer</option>
-          <option value="English">English</option>
-          <option value="Chinese (Simplified)">Chinese</option>
-          <option value="Vietnamese">Vietnamese</option>
-          <option value="Thai">Thai</option>
-          <option value="Tagalog">Tagalog</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Voice (OpenAI TTS)</span>
-        <select id="dubVoice">
-          <option value="alloy">Alloy</option>
-          <option value="verse">Verse</option>
-          <option value="aria">Aria</option>
-        </select>
-      </label>
-      <button id="generateDubBtn" class="btn primary full">Translate + generate voice</button>
+      <div class="field-grid">
+        <label class="field">
+          <span>Target language</span>
+          <select id="dubLanguage">
+            <option value="Khmer">Khmer</option>
+            <option value="English">English</option>
+            <option value="Chinese (Simplified)">Chinese</option>
+            <option value="Vietnamese">Vietnamese</option>
+            <option value="Thai">Thai</option>
+            <option value="Tagalog">Tagalog</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Voice (OpenAI TTS)</span>
+          <select id="dubVoice">
+            <option value="alloy">Alloy</option>
+            <option value="verse">Verse</option>
+            <option value="aria">Aria</option>
+          </select>
+        </label>
+      </div>
+      <div id="generateDubBtn" class="btn primary full" role="button" tabindex="0">Translate + generate voice</div>
       <div id="dubResults" class="results"></div>
       <div class="btn-row">
-        <button id="importDubBtn" class="btn" disabled>Save & import lines</button>
-        <button id="placeDubBtn" class="btn" disabled>Place on new audio track</button>
+        <div id="importDubBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Save & import lines</div>
+        <div id="placeDubBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Place on new audio track</div>
       </div>
       <p class="hint">Sync uses TTS speed adjustment, not true time-stretch — check the drift column and nudge by hand where it's flagged.</p>
     </section>
 
     <!-- MUSIC SYNC -->
     <section class="panel" id="panel-musicsync">
-      <button id="pickMusicBtn" class="btn">Choose music file…</button>
-      <button id="detectBeatsBtn" class="btn primary" disabled>Detect beats</button>
+      <div class="btn-row wrap">
+        <div id="pickMusicBtn" class="btn" role="button" tabindex="0">Choose music file…</div>
+        <div id="detectBeatsBtn" class="btn primary is-disabled" role="button" tabindex="0" aria-disabled="true">Detect beats</div>
+      </div>
       <div id="beatResults" class="results"></div>
-      <button id="addBeatMarkersBtn" class="btn" disabled>Add beat markers to sequence</button>
+      <div id="addBeatMarkersBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Add beat markers to sequence</div>
     </section>
 
     <!-- PUNCH-IN -->
@@ -171,51 +236,57 @@
         <span>Punch-in scale: <span id="punchinValue">112%</span></span>
         <input id="punchinIntensity" type="range" min="100" max="130" value="112" />
       </label>
-      <button id="applyPunchinBtn" class="btn primary full" disabled>Apply punch-ins to highlighted moments</button>
+      <div id="applyPunchinBtn" class="btn primary full is-disabled" role="button" tabindex="0" aria-disabled="true">Apply punch-ins to highlighted moments</div>
       <div id="punchinResults" class="results"></div>
     </section>
 
     <!-- SETTINGS -->
     <section class="panel" id="panel-settings">
       <h3>API Keys</h3>
-      <label class="field"><span>Anthropic (Claude) API key</span><input id="setAnthropicKey" class="text-input" type="password" /></label>
-      <label class="field"><span>Claude model</span><input id="setClaudeModel" class="text-input" /></label>
-      <label class="field"><span>OpenAI API key (Whisper + TTS)</span><input id="setOpenaiKey" class="text-input" type="password" /></label>
-      <label class="field"><span>AssemblyAI API key (optional, diarization)</span><input id="setAssemblyKey" class="text-input" type="password" /></label>
-      <label class="field"><span>ElevenLabs API key (optional, dubbing voices)</span><input id="setElevenKey" class="text-input" type="password" /></label>
+      <div class="field-grid">
+        <label class="field"><span>Anthropic (Claude) API key</span><input id="setAnthropicKey" class="text-input" type="password" /></label>
+        <label class="field"><span>Claude model</span><input id="setClaudeModel" class="text-input" /></label>
+        <label class="field"><span>OpenAI API key (Whisper + TTS)</span><input id="setOpenaiKey" class="text-input" type="password" /></label>
+        <label class="field"><span>AssemblyAI API key (optional)</span><input id="setAssemblyKey" class="text-input" type="password" /></label>
+        <label class="field"><span>ElevenLabs API key (optional)</span><input id="setElevenKey" class="text-input" type="password" /></label>
+      </div>
 
       <h3>Providers</h3>
-      <label class="field">
-        <span>Transcription provider</span>
-        <select id="setTranscriptionProvider">
-          <option value="openai">OpenAI Whisper</option>
-          <option value="assemblyai">AssemblyAI (speaker labels)</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>TTS provider</span>
-        <select id="setTtsProvider">
-          <option value="openai">OpenAI TTS</option>
-          <option value="elevenlabs">ElevenLabs</option>
-        </select>
-      </label>
+      <div class="field-grid">
+        <label class="field">
+          <span>Transcription provider</span>
+          <select id="setTranscriptionProvider">
+            <option value="openai">OpenAI Whisper</option>
+            <option value="assemblyai">AssemblyAI (speaker labels)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>TTS provider</span>
+          <select id="setTtsProvider">
+            <option value="openai">OpenAI TTS</option>
+            <option value="elevenlabs">ElevenLabs</option>
+          </select>
+        </label>
+      </div>
 
       <h3>Auto-Cut thresholds</h3>
-      <label class="field"><span>Minimum silence to cut (ms)</span><input id="setMinSilence" class="text-input" type="number" /></label>
-      <label class="field"><span>Natural pause kept (ms)</span><input id="setMinPauseKeep" class="text-input" type="number" /></label>
+      <div class="field-grid">
+        <label class="field"><span>Minimum silence to cut (ms)</span><input id="setMinSilence" class="text-input" type="number" /></label>
+        <label class="field"><span>Natural pause kept (ms)</span><input id="setMinPauseKeep" class="text-input" type="number" /></label>
+      </div>
       <label class="field"><span>Filler words/phrases (comma separated)</span><textarea id="setFillerWords" class="text-input" rows="2"></textarea></label>
 
-      <button id="saveSettingsBtn" class="btn primary full">Save settings</button>
+      <div id="saveSettingsBtn" class="btn primary full" role="button" tabindex="0">Save settings</div>
       <p class="note">Keys are stored locally in this plugin's sandboxed storage only, and sent only to the provider they belong to.</p>
     </section>
 
     <!-- DIAGNOSTICS -->
     <section class="panel" id="panel-diagnostics">
       <p class="hint">If a Premiere-side action throws "no such method", run this: it lists what the installed Premiere/UXP API actually exposes so a rename can be fixed in one line (js/ppro-api.js).</p>
-      <button id="runDiagnosticsBtn" class="btn primary full">Run diagnostics</button>
+      <div id="runDiagnosticsBtn" class="btn primary full" role="button" tabindex="0">Run diagnostics</div>
       <div class="btn-row wrap">
-        <button id="pingClaudeBtn" class="btn">Ping Claude</button>
-        <button id="pingOpenaiBtn" class="btn">Ping OpenAI</button>
+        <div id="pingClaudeBtn" class="btn" role="button" tabindex="0">Ping Claude</div>
+        <div id="pingOpenaiBtn" class="btn" role="button" tabindex="0">Ping OpenAI</div>
       </div>
       <pre id="diagnosticsOutput" class="diagnostics-output"></pre>
     </section>
@@ -223,3 +294,5 @@
 </div>
 
 <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -5,7 +5,6 @@ const state = {
   sequenceSnapshot: null,
   pendingPlan: null, // { summary, operations } awaiting user approval
   highlights: [],
-  status: { busy: false, message: '' },
 };
 
 const listeners = new Set();
@@ -24,8 +23,4 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
-export function setBusy(busy, message = '') {
-  setState({ status: { busy, message } });
-}
-
-export default { getState, setState, subscribe, setBusy };
+export default { getState, setState, subscribe };

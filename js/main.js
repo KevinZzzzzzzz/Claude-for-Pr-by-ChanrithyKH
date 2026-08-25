@@ -1,4 +1,4 @@
-import { getState, setState, setBusy, subscribe } from './state.js';
+import { getState, setState, subscribe } from './state.js';
 import { getSettings, updateSettings } from './settings.js';
 import * as ppro from './ppro-api.js';
 import { transcribe } from './transcription.js';
@@ -15,39 +15,114 @@ import { runDiagnostics, pingProvider } from './diagnostics.js';
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------------------
-// Tabs
+// Custom "buttons" are <div role="button">, not <button> — UXP applies its
+// own fixed host chrome to native <button>/<select> elements that ordinary
+// CSS cannot fully override, so shape/color-able controls are plain elements
+// with click handlers. This restores keyboard activation (Enter/Space) and a
+// disabled state for all of them, since divs don't get that for free.
 // ---------------------------------------------------------------------------
-document.querySelectorAll('.tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
-    tab.classList.add('active');
-    $(`panel-${tab.dataset.tab}`).classList.add('active');
-  });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = document.activeElement;
+  if (!el || el.getAttribute('role') !== 'button') return;
+  if (el.classList.contains('is-disabled')) return;
+  e.preventDefault();
+  el.click();
 });
 
-// ---------------------------------------------------------------------------
-// Status pill
-// ---------------------------------------------------------------------------
-subscribe((state) => {
-  const pill = $('statusPill');
-  pill.className = `status-pill ${state.status.busy ? 'busy' : state.status.error ? 'error' : 'idle'}`;
-  pill.textContent = state.status.message || (state.status.busy ? 'Working…' : 'Idle');
-});
+function setDisabled(el, disabled) {
+  el.classList.toggle('is-disabled', disabled);
+  el.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+  el.tabIndex = disabled ? -1 : 0;
+}
 
-async function withBusy(message, fn) {
-  setBusy(true, message);
+// ---------------------------------------------------------------------------
+// Feedback: a dismissible banner (not a tiny status pill) + a status dot.
+// ---------------------------------------------------------------------------
+let bannerToken = 0;
+
+function setDot(kind) {
+  $('statusDot').className = `status-dot ${kind}`;
+}
+
+function notify(type, message, opts = {}) {
+  const token = ++bannerToken;
+  const host = $('bannerHost');
+  host.innerHTML = '';
+  setDot(type || 'idle');
+
+  if (message) {
+    const div = document.createElement('div');
+    div.className = `banner ${type}`;
+    const span = document.createElement('span');
+    span.className = 'banner-msg';
+    span.textContent = message;
+    const close = document.createElement('span');
+    close.className = 'banner-close';
+    close.setAttribute('role', 'button');
+    close.tabIndex = 0;
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      if (bannerToken === token) {
+        host.innerHTML = '';
+        setDot('idle');
+      }
+    });
+    div.appendChild(span);
+    div.appendChild(close);
+    host.appendChild(div);
+  } else {
+    setDot('idle');
+  }
+
+  if (opts.autoHideMs) {
+    setTimeout(() => {
+      if (bannerToken === token) {
+        host.innerHTML = '';
+        setDot('idle');
+      }
+    }, opts.autoHideMs);
+  }
+  return token;
+}
+
+/** Run an async action with a "busy" banner; on success either keep whatever
+ * banner the action itself posted (via a fresh notify() call), or clear back
+ * to idle; on failure, show a sticky error banner. */
+async function withBusy(startMessage, fn) {
+  const token = notify('busy', startMessage);
   try {
-    return await fn();
+    const result = await fn();
+    if (bannerToken === token) notify(null, null);
+    return result;
   } catch (err) {
     console.error(err);
-    setState({ status: { busy: false, error: true, message: err.message } });
-    setTimeout(() => setBusy(false, ''), 4000);
+    notify('error', err.message);
     throw err;
-  } finally {
-    if (!getState().status.error) setBusy(false, '');
   }
 }
+
+// ---------------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------------
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${name}`));
+}
+
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+// ---------------------------------------------------------------------------
+// Command-tab gating: keep the "no transcript yet" notice in sync
+// ---------------------------------------------------------------------------
+function syncCommandGate(state) {
+  $('commandGate').classList.toggle('hidden', !!state.transcript);
+}
+subscribe(syncCommandGate);
+syncCommandGate(getState());
+$('gateGoTranscript').addEventListener('click', () => switchTab('transcript'));
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -79,8 +154,7 @@ $('saveSettingsBtn').addEventListener('click', () => {
     minPauseKeepMs: Number($('setMinPauseKeep').value) || 120,
     fillerWords: $('setFillerWords').value.split(',').map((s) => s.trim()).filter(Boolean),
   });
-  setBusy(false, 'Settings saved');
-  setTimeout(() => setBusy(false, ''), 1500);
+  notify('success', 'Settings saved', { autoHideMs: 2000 });
 });
 loadSettingsIntoForm();
 
@@ -91,7 +165,8 @@ function renderTranscript(filter = '') {
   const { transcript } = getState();
   const list = $('transcriptList');
   if (!transcript) {
-    list.innerHTML = '<p class="hint">No transcript yet. Choose an audio file (or auto-export) to transcribe the active sequence.</p>';
+    list.innerHTML =
+      '<div class="empty-state"><svg viewBox="0 0 24 24" class="icon-lg"><rect x="6" y="4" width="9" height="4" rx="1"/><path d="M14 4v4h4M9 12h7M9 15h7M9 18h4"/></svg><p>No transcript yet. Choose an audio file (or auto-export) to transcribe the active sequence.</p></div>';
     return;
   }
   const needle = filter.trim().toLowerCase();
@@ -126,9 +201,10 @@ function getSelectedSegments() {
 
 function updateSelectionSummary() {
   const selected = getSelectedSegments();
-  $('deleteSelectedBtn').disabled = selected.length === 0;
+  setDisabled($('deleteSelectedBtn'), selected.length === 0);
   $('selectionSummary').textContent = selected.length ? `${selected.length} segment(s) selected` : '';
 }
+updateSelectionSummary();
 
 $('transcriptSearch').addEventListener('input', (e) => renderTranscript(e.target.value));
 
@@ -136,10 +212,11 @@ async function acquireAndTranscribe(getFile) {
   await withBusy('Getting audio…', async () => {
     const fileInfo = await getFile();
     if (!fileInfo) return;
-    setBusy(true, 'Transcribing…');
+    notify('busy', 'Transcribing…');
     const result = await transcribe(fileInfo.blob, fileInfo.name);
     setState({ transcript: result });
     renderTranscript();
+    notify('success', `Transcribed ${result.segments.length} segment(s)`, { autoHideMs: 3000 });
   });
 }
 
@@ -149,7 +226,7 @@ $('autoExportBtn').addEventListener('click', () =>
     throw new Error(
       'Automatic export needs a Media Encoder .epr preset path configured for your system — use "Choose audio file…" and pick an already-exported audio/video file instead (see README > Transcription).'
     );
-  }).catch((err) => setState({ status: { busy: false, error: true, message: err.message } }))
+  }).catch(() => {})
 );
 
 $('deleteSelectedBtn').addEventListener('click', async () => {
@@ -163,6 +240,7 @@ $('deleteSelectedBtn').addEventListener('click', async () => {
     setState({ transcript: { ...transcript, segments: transcript.segments.filter((s) => !removedTexts.has(s.text)) } });
     renderTranscript();
     updateSelectionSummary();
+    notify('success', `Removed ${selected.length} segment(s)`, { autoHideMs: 2500 });
   });
 });
 
@@ -172,6 +250,7 @@ $('deleteSelectedBtn').addEventListener('click', async () => {
 document.querySelectorAll('#commandChips .chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     $('commandInput').value = chip.dataset.cmd;
+    $('commandInput').focus();
   });
 });
 
@@ -209,7 +288,8 @@ $('sendCommand').addEventListener('click', async () => {
   if (!instruction) return;
   const { transcript, sequenceSnapshot } = getState();
   if (!transcript) {
-    setState({ status: { busy: false, error: true, message: 'Get a transcript first (Transcript tab).' } });
+    notify('error', 'Get a transcript first (Transcript tab).');
+    switchTab('transcript');
     return;
   }
   await withBusy('Asking Claude…', async () => {
@@ -236,17 +316,15 @@ $('applyPlan').addEventListener('click', async () => {
     }
 
     const unsupported = checked.filter((op) => op.type === 'reorder' || op.type === 'caption_edit');
-    if (unsupported.length) {
-      setState({
-        status: {
-          busy: false,
-          error: false,
-          message: `${unsupported.length} reorder/caption op(s) need manual review — see plan notes.`,
-        },
-      });
-    }
     renderPlan(null);
     $('commandInput').value = '';
+    notify(
+      'success',
+      unsupported.length
+        ? `Applied ${checked.length - unsupported.length} edit(s). ${unsupported.length} reorder/caption op(s) need manual review.`
+        : `Applied ${checked.length} edit(s).`,
+      unsupported.length ? {} : { autoHideMs: 3000 }
+    );
   });
 });
 
@@ -264,17 +342,20 @@ function renderAutocutResults() {
   all.forEach((r) => {
     const div = document.createElement('div');
     div.className = 'result-row';
-    div.innerHTML = `<span class="r-time">${formatTimecode(r.start)}</span> — ${r.text || r.afterWord + ' … ' + r.beforeWord || ''}`;
+    div.innerHTML = `<span class="r-time">${formatTimecode(r.start)}</span> — ${r.text || (r.afterWord + ' … ' + r.beforeWord) || ''}`;
     box.appendChild(div);
   });
   const totalSeconds = all.reduce((sum, r) => sum + (r.end - r.start), 0);
   $('autocutSummary').textContent = all.length ? `${all.length} cut(s), ~${totalSeconds.toFixed(1)}s removed` : '';
-  $('applyAutocutBtn').disabled = all.length === 0;
+  setDisabled($('applyAutocutBtn'), all.length === 0);
 }
 
 function requireTranscript() {
   const { transcript } = getState();
-  if (!transcript) throw new Error('Get a transcript first (Transcript tab).');
+  if (!transcript) {
+    switchTab('transcript');
+    throw new Error('Get a transcript first (Transcript tab).');
+  }
   return transcript;
 }
 
@@ -306,7 +387,7 @@ $('applyAutocutBtn').addEventListener('click', () =>
     const result = await autocut.applyAutoCut(merged);
     detectedRanges = { silence: [], filler: [], repeat: [] };
     renderAutocutResults();
-    setState({ status: { busy: false, message: `Removed ${result.cutCount} range(s), ${result.secondsRemoved.toFixed(1)}s` } });
+    notify('success', `Removed ${result.cutCount} range(s), ${result.secondsRemoved.toFixed(1)}s`, { autoHideMs: 3000 });
   })
 );
 
@@ -329,16 +410,22 @@ $('findHighlightsBtn').addEventListener('click', () =>
       div.innerHTML = `<span class="r-score">${Math.round(h.score)}</span><span class="r-time">${formatTimecode(h.startSeconds)}</span> ${h.category || ''} — ${h.reason}`;
       box.appendChild(div);
     });
-    $('markHighlightsBtn').disabled = selected.length === 0;
-    $('buildReelBtn').disabled = selected.length === 0;
-    $('applyPunchinBtn').disabled = selected.length === 0;
+    setDisabled($('markHighlightsBtn'), selected.length === 0);
+    setDisabled($('buildReelBtn'), selected.length === 0);
+    setDisabled($('applyPunchinBtn'), selected.length === 0);
   })
 );
 $('markHighlightsBtn').addEventListener('click', () =>
-  withBusy('Adding markers…', async () => highlightsFeature.markHighlights(getState().highlights, { colorByCategory: true }))
+  withBusy('Adding markers…', async () => {
+    await highlightsFeature.markHighlights(getState().highlights, { colorByCategory: true });
+    notify('success', 'Markers added', { autoHideMs: 2000 });
+  })
 );
 $('buildReelBtn').addEventListener('click', () =>
-  withBusy('Building reel sequence…', async () => highlightsFeature.buildHighlightReel(getState().highlights))
+  withBusy('Building reel sequence…', async () => {
+    await highlightsFeature.buildHighlightReel(getState().highlights);
+    notify('success', 'Reel sequence created', { autoHideMs: 2000 });
+  })
 );
 
 // ---------------------------------------------------------------------------
@@ -371,6 +458,7 @@ $('exportSrtBtn').addEventListener('click', () =>
     const segs = currentCaptionSegments();
     await captionsFeature.exportSrt(segs);
     renderCaptionPreview(segs);
+    notify('success', 'SRT exported', { autoHideMs: 2000 });
   })
 );
 $('importSrtProjectBtn').addEventListener('click', () =>
@@ -378,10 +466,14 @@ $('importSrtProjectBtn').addEventListener('click', () =>
     const segs = currentCaptionSegments();
     const { segmentsToSrt } = await import('./utils.js');
     await captionsFeature.importSrtAsProjectItem(segmentsToSrt(segs));
+    notify('success', 'Imported into project', { autoHideMs: 2000 });
   })
 );
 $('createCaptionTrackBtn').addEventListener('click', () =>
-  withBusy('Creating caption track…', async () => captionsFeature.createNativeCaptionTrack(currentCaptionSegments()))
+  withBusy('Creating caption track…', async () => {
+    await captionsFeature.createNativeCaptionTrack(currentCaptionSegments());
+    notify('success', 'Caption track created', { autoHideMs: 2000 });
+  })
 );
 $('translateCaptionsBtn').addEventListener('click', () =>
   withBusy('Translating…', async () => {
@@ -403,7 +495,7 @@ $('generateDubBtn').addEventListener('click', () =>
     const translated = await dubbingFeature.translateSegments(segs, $('dubLanguage').value);
     dubbedLines = await dubbingFeature.generateDubbedLines(translated, {
       voice: $('dubVoice').value,
-      onProgress: (done, total) => setBusy(true, `Generating voice ${done}/${total}…`),
+      onProgress: (done, total) => notify('busy', `Generating voice ${done}/${total}…`),
     });
     const box = $('dubResults');
     box.innerHTML = '';
@@ -415,7 +507,7 @@ $('generateDubBtn').addEventListener('click', () =>
       div.innerHTML = `<span class="r-time">${formatTimecode(l.start)}</span> ${l.text} <em>(drift ${driftPct}%${driftFlag})</em>`;
       box.appendChild(div);
     });
-    $('importDubBtn').disabled = false;
+    setDisabled($('importDubBtn'), false);
   })
 );
 
@@ -423,12 +515,14 @@ let dubImportResult = null;
 $('importDubBtn').addEventListener('click', () =>
   withBusy('Saving & importing…', async () => {
     dubImportResult = await dubbingFeature.saveAndImportDubbedLines(dubbedLines);
-    $('placeDubBtn').disabled = false;
+    setDisabled($('placeDubBtn'), false);
+    notify('success', 'Lines saved and imported', { autoHideMs: 2000 });
   })
 );
 $('placeDubBtn').addEventListener('click', () =>
   withBusy('Placing on timeline…', async () => {
     await dubbingFeature.placeDubbedLinesOnTimeline(dubbedLines, dubImportResult.items);
+    notify('success', 'Placed on new audio track', { autoHideMs: 2000 });
   })
 );
 
@@ -441,7 +535,7 @@ let beatResult = null;
 $('pickMusicBtn').addEventListener('click', () =>
   withBusy('Choosing file…', async () => {
     musicFile = await ppro.pickLocalFile(['mp3', 'wav', 'm4a', 'aac']);
-    $('detectBeatsBtn').disabled = !musicFile;
+    setDisabled($('detectBeatsBtn'), !musicFile);
   })
 );
 $('detectBeatsBtn').addEventListener('click', () =>
@@ -449,7 +543,7 @@ $('detectBeatsBtn').addEventListener('click', () =>
     beatResult = await musicsyncFeature.detectBeats(musicFile.blob);
     const box = $('beatResults');
     box.innerHTML = `<div class="result-row">BPM: ${beatResult.bpm ?? 'unknown'} — ${beatResult.beats.length} beats detected</div>`;
-    $('addBeatMarkersBtn').disabled = beatResult.beats.length === 0;
+    setDisabled($('addBeatMarkersBtn'), beatResult.beats.length === 0);
   })
 );
 $('addBeatMarkersBtn').addEventListener('click', () =>
@@ -457,6 +551,7 @@ $('addBeatMarkersBtn').addEventListener('click', () =>
     for (const t of beatResult.beats) {
       await ppro.addMarker(t, { name: 'Beat', color: 'Cyan' });
     }
+    notify('success', `Added ${beatResult.beats.length} beat marker(s)`, { autoHideMs: 2500 });
   })
 );
 
@@ -518,5 +613,5 @@ if (ppro.isInsidePremiere()) {
     .then((snapshot) => setState({ sequenceSnapshot: snapshot }))
     .catch((err) => console.warn('No active sequence snapshot yet:', err.message));
 } else {
-  setState({ status: { busy: false, message: 'Preview mode (not running inside Premiere Pro)' } });
+  notify('info', 'Preview mode (not running inside Premiere Pro)');
 }
