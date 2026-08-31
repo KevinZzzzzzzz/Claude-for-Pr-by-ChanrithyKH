@@ -1,0 +1,102 @@
+HOW TO USE THE AI VIDEO EDITOR
+==============================
+
+A quick note. No coding knowledge needed.
+
+
+BEFORE YOU START
+-----------------
+1. Open the app in your browser.
+2. Click "Setup" (top right of the dashboard).
+3. Check that FFmpeg and Chromium say "Installed". If not, follow the
+   install command shown on screen, then click "Re-check".
+   (WhisperX is optional — without it you still get a placeholder
+   transcript so you can try everything else.)
+
+
+STEP 1 — Start a project
+-------------------------
+1. Click "+ New Project".
+2. Type a name.
+3. Pick a format: Short-Form Explainer, Raw Social, or Long-Form YouTube.
+4. Click "Create".
+
+
+STEP 2 — Add your footage
+---------------------------
+1. Drag your video file into the box (or click it to browse).
+2. You can also drop in music, logos, or images here.
+3. Wait for it to show up in the list with its length and size.
+4. Click "Start Editing".
+
+
+STEP 3 — Let the AI clean it up
+---------------------------------
+1. Click "Transcribe" — this reads what's said in your video.
+2. Click "Run Rough Cut" — this removes dead air, "um"s, and repeated
+   sentences automatically.
+3. Look at the before/after numbers and the timeline. Not happy with a
+   cut? Click it, then choose Restore, Shorten, Move, or Lock.
+4. When it looks good, click "Lock Rough Cut".
+
+
+STEP 4 — Add graphics
+-----------------------
+1. Click the "Graphics" tab.
+2. Click "Generate Graphics" — the AI adds visuals only where they make
+   sense (numbers, comparisons, lists, etc.).
+3. Don't like one? Type what you want in the small box on its card —
+   e.g. "move it to the bottom" or "make it smaller" — and press Apply.
+4. Or just delete it / duplicate it / lock it with the buttons shown.
+
+
+STEP 5 — Add captions
+-----------------------
+1. Click the "Captions" tab.
+2. Pick a style (Short Form, TikTok Raw, Explainer, or Clean).
+3. Click "Generate Captions".
+
+
+STEP 6 — Add music (optional)
+-------------------------------
+1. Click the "Music" tab.
+2. Import a song, or pick one you already added.
+3. Click "+ Use [song name]".
+4. Drag the volume slider if you want it louder/quieter. It automatically
+   gets quieter under your voice.
+
+
+STEP 7 — Export
+-----------------
+1. Click the "Export" tab.
+2. Click "Run Quality Check" — fix anything it flags.
+3. Pick a size (YouTube, YouTube Shorts, TikTok, Instagram Reels, or
+   Custom).
+4. Click "Export Video".
+5. When it's done, click "Open final video" to watch or download it.
+
+
+SHORTCUT — Do it all at once
+------------------------------
+After adding your footage, click the blue "Edit Everything" button at
+the top of the screen. It runs every step above on its own and stops at
+Export, ready for you to check and download.
+
+
+TALKING TO THE AI DIRECTLY
+-----------------------------
+There's a text box at the very bottom of the screen at all times. Type
+things like:
+  - "generate graphics"
+  - "add captions"
+  - "remove all captions"
+  - "make the first graphic smaller"
+  - "make the music quieter"
+  - "export the video"
+Press Enter. It just does it.
+
+
+THAT'S IT
+----------
+Your original video is never changed or deleted — everything the AI does
+is saved as instructions you can undo, redo, or come back to later.
