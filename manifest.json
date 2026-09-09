@@ -33,7 +33,9 @@
         "https://api.anthropic.com",
         "https://api.openai.com",
         "https://api.assemblyai.com",
-        "https://api.elevenlabs.io"
+        "https://api.elevenlabs.io",
+        "http://localhost:7860",
+        "http://127.0.0.1:7860"
       ]
     },
     "localFileSystem": "fullAccess",

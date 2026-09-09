@@ -202,7 +202,7 @@
           </select>
         </label>
         <label class="field">
-          <span>Voice (OpenAI TTS)</span>
+          <span>Voice (OpenAI TTS only — ignored for VoxCPM, which clones the reference clip set in Settings)</span>
           <select id="dubVoice">
             <option value="alloy">Alloy</option>
             <option value="verse">Verse</option>
@@ -216,7 +216,7 @@
         <div id="importDubBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Save & import lines</div>
         <div id="placeDubBtn" class="btn is-disabled" role="button" tabindex="0" aria-disabled="true">Place on new audio track</div>
       </div>
-      <p class="hint">Sync uses TTS speed adjustment, not true time-stretch — check the drift column and nudge by hand where it's flagged.</p>
+      <p class="hint">Sync uses TTS speed adjustment, not true time-stretch — check the drift column and nudge by hand where it's flagged. With VoxCPM, the corrective pass can't adjust speed either, so drift is purely informational there.</p>
     </section>
 
     <!-- MUSIC SYNC -->
@@ -265,8 +265,21 @@
           <select id="setTtsProvider">
             <option value="openai">OpenAI TTS</option>
             <option value="elevenlabs">ElevenLabs</option>
+            <option value="voxcpm">VoxCPM (self-hosted)</option>
           </select>
         </label>
+      </div>
+
+      <h3>VoxCPM (self-hosted, optional)</h3>
+      <p class="hint">
+        VoxCPM has no cloud API — self-host it (<a href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noopener">github.com/OpenBMB/VoxCPM</a>)
+        behind a small server and point this at it. A reference clip enables zero-shot voice cloning; without one the
+        server's default voice is used. Trained mainly on Chinese/English — check output quality for other languages.
+      </p>
+      <div class="field-grid">
+        <label class="field"><span>Server URL</span><input id="setVoxcpmUrl" class="text-input" placeholder="http://localhost:7860" /></label>
+        <label class="field"><span>Reference voice clip (path/URL, optional)</span><input id="setVoxcpmPromptWav" class="text-input" /></label>
+        <label class="field"><span>Reference clip transcript (optional)</span><input id="setVoxcpmPromptText" class="text-input" /></label>
       </div>
 
       <h3>Auto-Cut thresholds</h3>
@@ -287,6 +300,7 @@
       <div class="btn-row wrap">
         <div id="pingClaudeBtn" class="btn" role="button" tabindex="0">Ping Claude</div>
         <div id="pingOpenaiBtn" class="btn" role="button" tabindex="0">Ping OpenAI</div>
+        <div id="pingVoxcpmBtn" class="btn" role="button" tabindex="0">Ping VoxCPM</div>
       </div>
       <pre id="diagnosticsOutput" class="diagnostics-output"></pre>
     </section>

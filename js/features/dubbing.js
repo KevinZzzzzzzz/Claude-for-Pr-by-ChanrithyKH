@@ -30,13 +30,24 @@ async function blobDurationSeconds(blob) {
  * translatedSegments: [{ start, end, text }] (post-translateSegments).
  * Returns [{ start, end, targetDuration, actualDuration, driftSeconds, blob, path? }]
  */
-export async function generateDubbedLines(translatedSegments, { voice, voiceId, provider, onProgress } = {}) {
+export async function generateDubbedLines(
+  translatedSegments,
+  { voice, voiceId, provider, language, promptWav, promptText, onProgress } = {}
+) {
   const results = [];
   for (let i = 0; i < translatedSegments.length; i += 1) {
     const seg = translatedSegments[i];
     const targetDuration = seg.end - seg.start;
 
-    let { blob } = await synthesize(seg.text, { targetSeconds: targetDuration, voice, voiceId, provider });
+    let { blob } = await synthesize(seg.text, {
+      targetSeconds: targetDuration,
+      voice,
+      voiceId,
+      provider,
+      language,
+      promptWav,
+      promptText,
+    });
     let actualDuration = await blobDurationSeconds(blob);
 
     // One corrective pass if we're off by more than 8%.
@@ -44,7 +55,7 @@ export async function generateDubbedLines(translatedSegments, { voice, voiceId, 
     if (Math.abs(drift) / targetDuration > 0.08 && targetDuration > 0) {
       const correctiveSpeed = actualDuration / targetDuration;
       try {
-        blob = await resynthesizeAtSpeed(seg.text, correctiveSpeed, { voice, voiceId, provider });
+        blob = await resynthesizeAtSpeed(seg.text, correctiveSpeed, { voice, voiceId, provider, language, promptWav, promptText });
         actualDuration = await blobDurationSeconds(blob);
       } catch (_) {
         /* keep first-pass audio if the corrective pass fails */

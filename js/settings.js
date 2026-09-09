@@ -13,8 +13,11 @@ const DEFAULTS = {
   transcriptionProvider: 'openai', // 'openai' | 'assemblyai'
   openaiApiKey: '',
   assemblyaiApiKey: '',
-  ttsProvider: 'openai', // 'openai' | 'elevenlabs'
+  ttsProvider: 'openai', // 'openai' | 'elevenlabs' | 'voxcpm'
   elevenlabsApiKey: '',
+  voxcpmBaseUrl: '',
+  voxcpmPromptWav: '',
+  voxcpmPromptText: '',
   fillerWords: ['um', 'uh', 'uhh', 'umm', 'like', 'you know', 'sort of', 'kind of', 'i mean', 'so yeah'],
   silenceThresholdDb: -40,
   minSilenceMs: 400,

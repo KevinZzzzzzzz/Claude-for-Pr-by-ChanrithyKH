@@ -7,6 +7,7 @@ import autocut from './features/autocut.js';
 import highlightsFeature from './features/highlights.js';
 import captionsFeature from './features/captions.js';
 import dubbingFeature from './features/dubbing.js';
+import { synthesize } from './tts.js';
 import musicsyncFeature from './features/musicsync.js';
 import punchinFeature from './features/punchin.js';
 import { textSimilarity, formatTimecode } from './utils.js';
@@ -134,6 +135,9 @@ function loadSettingsIntoForm() {
   $('setOpenaiKey').value = s.openaiApiKey;
   $('setAssemblyKey').value = s.assemblyaiApiKey;
   $('setElevenKey').value = s.elevenlabsApiKey;
+  $('setVoxcpmUrl').value = s.voxcpmBaseUrl;
+  $('setVoxcpmPromptWav').value = s.voxcpmPromptWav;
+  $('setVoxcpmPromptText').value = s.voxcpmPromptText;
   $('setTranscriptionProvider').value = s.transcriptionProvider;
   $('setTtsProvider').value = s.ttsProvider;
   $('setMinSilence').value = s.minSilenceMs;
@@ -148,6 +152,9 @@ $('saveSettingsBtn').addEventListener('click', () => {
     openaiApiKey: $('setOpenaiKey').value.trim(),
     assemblyaiApiKey: $('setAssemblyKey').value.trim(),
     elevenlabsApiKey: $('setElevenKey').value.trim(),
+    voxcpmBaseUrl: $('setVoxcpmUrl').value.trim(),
+    voxcpmPromptWav: $('setVoxcpmPromptWav').value.trim(),
+    voxcpmPromptText: $('setVoxcpmPromptText').value.trim(),
     transcriptionProvider: $('setTranscriptionProvider').value,
     ttsProvider: $('setTtsProvider').value,
     minSilenceMs: Number($('setMinSilence').value) || 400,
@@ -492,9 +499,11 @@ $('generateDubBtn').addEventListener('click', () =>
   withBusy('Translating + generating voice…', async () => {
     const t = requireTranscript();
     const segs = captionsFeature.segmentsFromTranscript(t);
-    const translated = await dubbingFeature.translateSegments(segs, $('dubLanguage').value);
+    const targetLanguage = $('dubLanguage').value;
+    const translated = await dubbingFeature.translateSegments(segs, targetLanguage);
     dubbedLines = await dubbingFeature.generateDubbedLines(translated, {
       voice: $('dubVoice').value,
+      language: targetLanguage,
       onProgress: (done, total) => notify('busy', `Generating voice ${done}/${total}…`),
     });
     const box = $('dubResults');
@@ -599,6 +608,17 @@ $('pingOpenaiBtn').addEventListener('click', () =>
     const result = await pingProvider('openai', async () => {
       const res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${openaiApiKey}` } });
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    });
+    $('diagnosticsOutput').textContent = JSON.stringify(result, null, 2);
+  })
+);
+$('pingVoxcpmBtn').addEventListener('click', () =>
+  withBusy('Pinging VoxCPM…', async () => {
+    const { voxcpmBaseUrl } = getSettings();
+    const result = await pingProvider('voxcpm', async () => {
+      if (!voxcpmBaseUrl) throw new Error('No VoxCPM server URL set in Settings.');
+      const { blob } = await synthesize('ok', { provider: 'voxcpm' });
+      if (!blob || blob.size === 0) throw new Error('Server returned an empty response.');
     });
     $('diagnosticsOutput').textContent = JSON.stringify(result, null, 2);
   })
