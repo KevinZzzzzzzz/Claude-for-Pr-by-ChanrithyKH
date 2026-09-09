@@ -31,6 +31,7 @@ assume something is broken.**
 | SRT export / import, caption translation | **Real.** SRT round-trip always works regardless of API version. |
 | Native in-app caption track creation | **Best-effort.** Attempted via the API; falls back to "export SRT → File > Import" (which Premiere handles natively) if your version doesn't expose caption scripting yet. |
 | AI Dubbing (translate → TTS → place on timeline) | **Real**, with an honest limitation: sync uses TTS speed adjustment, not true time-stretch (no DSP pipeline in the UXP sandbox). Per-line drift is reported so you know what to nudge by hand. |
+| VoxCPM as a dubbing voice (self-hosted, zero-shot cloning) | **Real**, but depends on you running a VoxCPM server yourself — there's no hosted API for it. See "VoxCPM (self-hosted TTS)" below. |
 | Music beat detection & beat markers | **Real.** A local energy-based onset detector (Web Audio API), not a cloud service — good for "cut roughly on the beat," not broadcast tempo-tracking. |
 | Auto punch-in (scale keyframes on highlighted moments) | **Real**, depends on the effects/keyframe API being available on your clip's Motion component. |
 | Diagnostics tab (live API introspection, provider ping) | **Real** — your first stop if something throws. |
@@ -79,6 +80,41 @@ tabindex="0">` with click + keyboard (Enter/Space) handling wired up in
 same pattern — a native `<button>` will silently ignore your CSS shape.
 `<input>`/`<textarea>`/`<select>` don't have this problem and are styled
 normally.
+
+## VoxCPM (self-hosted TTS)
+
+[VoxCPM](https://github.com/OpenBMB/VoxCPM) is an open-source, context-aware
+TTS model with zero-shot voice cloning — useful for dubbing into languages
+where OpenAI/ElevenLabs voices sound flat or aren't offered at all (e.g.
+Khmer). It ships no cloud API, so this panel talks to a server *you* run:
+
+1. Stand up a small server around VoxCPM (a FastAPI wrapper calling its
+   `generate()` function is the common pattern) that accepts
+   `POST /tts` with JSON `{ text, prompt_wav_path?, prompt_text?, language? }`
+   and returns raw audio bytes (WAV/MP3). If your server uses a different
+   route or body shape (e.g. Gradio's auto-generated `/run/predict`), edit
+   `speakWithVoxCPM` in `js/tts.js` to match — one function, same pattern as
+   the Premiere API adapter.
+2. In **Settings**, set **TTS provider** to "VoxCPM (self-hosted)", enter the
+   server's **Server URL**, and optionally a **reference voice clip**
+   (path/URL) + its transcript for zero-shot cloning. Without a reference
+   clip, the server's default voice is used.
+3. UXP only allows network calls to domains declared in `manifest.json`.
+   `http://localhost:7860` and `http://127.0.0.1:7860` (VoxCPM's typical
+   Gradio port) are pre-declared; if your server runs elsewhere, add that
+   origin to `requiredPermissions.network.domains` in `manifest.json` or the
+   fetch will be silently blocked by UXP, not by this code.
+4. VoxCPM's released checkpoint is trained mainly on Chinese and English.
+   Cloning a Khmer (or other low-resource language) reference voice can
+   produce good results, but pronunciation/tone accuracy isn't guaranteed —
+   listen to the output before trusting it on a real edit.
+5. The dubbing pipeline's speed-correction pass (see the sync limitation
+   above) is a no-op for VoxCPM — there's no speed parameter in the contract
+   above — so per-line drift is purely informational for this provider, not
+   something a second pass will fix.
+6. **Diagnostics** tab → **Ping VoxCPM** does a one-line synthesis call to
+   confirm the server URL and contract are reachable before you run a full
+   dubbing pass.
 
 ## Known limitation: ripple-delete and linked audio/video
 
@@ -134,7 +170,7 @@ js/
   ppro-api.js           Every Premiere Pro API call, funneled through one adapter (see "API drift" above)
   claude-client.js       Anthropic Messages API — chat + structured tool-use (edit plans, highlight ranking, translation)
   transcription.js       OpenAI Whisper / AssemblyAI providers, normalized to {words, segments}
-  tts.js                 OpenAI TTS / ElevenLabs providers for dubbing
+  tts.js                 OpenAI TTS / ElevenLabs / self-hosted VoxCPM providers for dubbing
   settings.js             API keys & thresholds (localStorage)
   state.js                 Tiny pub-sub store shared by the UI
   diagnostics.js            Live API introspection + provider connectivity checks
